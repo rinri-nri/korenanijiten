@@ -1,0 +1,180 @@
+/*
+ * これなに辞典の公開ページ（サポート・プライバシーポリシー）の見た目。2つのページはこのファイルだけを使う。
+ * 2026-12-22 に本人が「試しの見た目で公開」と決めた（試しは korenani の 企画/公開ページの試し にあった）。
+ * アプリから写したもの（korenani の shared/.../ui/）：
+ * - 後ろのオーロラ：スプラッシュの虹色のにじみ5つ（SplashAurora.kt の RainbowBlobs。色相・位置・濃さ 0.30・鮮やかさ 0.6 を同じにした）。
+ *   アプリは色相環を回って色が変わるが、ここでは長い文を読むので、色は変えず、ゆっくり揺れるだけにした。
+ * - 板：下のタブやシートのすりガラス（半透明の白、細い白い縁、上の縁の光）。
+ * - 見出し：シートの見出しのグラデーション。ここでは アプリのUI の青 → デザインの様式の紫 → 音の桃色。
+ * - 文字と面の色：theme/Colors.kt の UiColors。
+ * 字はアプリと同じ LINE Seed JP にせず、端末の字を使う。外からフォントを読み込むと、
+ * 見た人の情報がフォントの配信元に届き、「集めません」と書いたページと食い違うため。
+ */
+:root {
+  --bg: #E9ECF0;
+  --ink: #11151C;
+  --body: #535D6D;
+  --sub: #5F6878;
+  --link: #0A5CFF;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --chip: rgba(255, 255, 255, 0.75);
+  --aurora-alpha: 0.30;
+  --title: linear-gradient(100deg, #0A5CFF 0%, #7B4FD0 55%, #D93D75 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1B1F26;
+    --ink: #ECEFF3;
+    --body: #A9B2C0;
+    --sub: #98A1AE;
+    --link: #8FB4FF;
+    --glass: rgba(36, 41, 50, 0.62);
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --chip: rgba(255, 255, 255, 0.08);
+    --aurora-alpha: 0.22;
+    --title: linear-gradient(100deg, #7FA8FF 0%, #B79BFF 55%, #FF8DB5 100%);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 40px 16px 56px;
+  color: var(--body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 後ろのオーロラ。画面に貼りつけ、文を送っても動かない */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: var(--aurora-alpha);
+}
+.aurora i {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  margin: -45vmax 0 0 -45vmax;
+  border-radius: 50%;
+  filter: blur(40px);
+  animation: sway 18s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(1) { left: 12%; top: 22%; background: radial-gradient(closest-side, #FF6666, transparent); }
+.aurora i:nth-child(2) { left: 90%; top: 30%; background: radial-gradient(closest-side, #FFF266, transparent); animation-delay: -5s; }
+.aurora i:nth-child(3) { left: 18%; top: 72%; background: radial-gradient(closest-side, #66FFB2, transparent); animation-delay: -10s; }
+.aurora i:nth-child(4) { left: 86%; top: 80%; background: radial-gradient(closest-side, #66A6FF, transparent); animation-delay: -14s; }
+.aurora i:nth-child(5) { left: 50%; top: 50%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax;
+  background: radial-gradient(closest-side, #D966FF, transparent); animation-delay: -3s; }
+@keyframes sway {
+  from { transform: translate(-4vw, -2vh); }
+  to   { transform: translate(4vw, 3vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora i { animation: none; }
+}
+
+/* すりガラスの板 */
+main {
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 32px;
+  box-shadow: 0 18px 50px rgba(17, 21, 28, 0.10), inset 0 1px 0 var(--glass-edge);
+}
+
+/* アイコンと名前は板の外、オーロラの上に置く（アプリのスプラッシュと同じ並び） */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 8px auto 28px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.brand img {
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(17, 21, 28, 0.22);
+}
+
+h1 {
+  display: inline-block;
+  margin: 0 0 12px;
+  font-size: 34px;
+  line-height: 1.3;
+  font-weight: 800;
+  background: var(--title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 36px 0 8px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+/* 見出しの頭の小さな印。見出しと同じグラデーション */
+h2::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--title);
+}
+p, ul { margin: 0 0 12px; }
+ul { padding-left: 1.4em; }
+a { color: var(--link); }
+
+.mail {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--chip);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  word-break: break-all;
+  box-shadow: 0 4px 14px rgba(17, 21, 28, 0.08);
+}
+
+footer {
+  max-width: 680px;
+  margin: 20px auto 0;
+  padding: 0 32px;
+  color: var(--sub);
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 28px 12px 40px; }
+  .mail { padding: 10px 16px; font-size: 15px; }
+  main { padding: 28px 22px; border-radius: 28px; }
+  h1 { font-size: 28px; }
+  footer { padding: 0 22px; }
+}
